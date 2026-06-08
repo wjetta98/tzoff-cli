@@ -1,0 +1,9 @@
+[package]
+name = "tzoff-cli"
+version = "0.1.0"
+edition = "2021"
+authors = ["Filip Ekstrom"]
+description = "Print UTC offsets for named time zones at a given instant"
+license = "MIT"
+
+[dependencies]
