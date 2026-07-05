@@ -129,3 +129,47 @@ fn nth_weekday(year: i32, month: u32, weekday: u32, nth: i32) -> u32 {
     }
     day
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::time::{format_local, parse_instant};
+
+    #[test]
+    fn berlin_crosses_dst_boundary() {
+        let before = parse_instant("2024-03-31T00:59Z").unwrap();
+        let after = parse_instant("2024-03-31T01:00Z").unwrap();
+        assert_eq!(find("Europe/Berlin").unwrap().offset_at(before), 60);
+        assert_eq!(find("Europe/Berlin").unwrap().offset_at(after), 120);
+    }
+
+    #[test]
+    fn new_york_summer_and_winter() {
+        let winter = parse_instant("2024-01-15T12:00Z").unwrap();
+        let summer = parse_instant("2024-07-01T12:00Z").unwrap();
+        assert_eq!(find("America/New_York").unwrap().offset_at(winter), -300);
+        assert_eq!(find("America/New_York").unwrap().offset_at(summer), -240);
+    }
+
+    #[test]
+    fn sydney_handles_southern_dst() {
+        let jan = parse_instant("2024-01-15T00:00Z").unwrap();
+        let jun = parse_instant("2024-06-01T00:00Z").unwrap();
+        assert_eq!(find("Australia/Sydney").unwrap().offset_at(jan), 660);
+        assert_eq!(find("Australia/Sydney").unwrap().offset_at(jun), 600);
+    }
+
+    #[test]
+    fn tokyo_is_fixed() {
+        let z = find("Asia/Tokyo").unwrap();
+        assert_eq!(z.offset_at(parse_instant("2024-07-01T00:00Z").unwrap()), 540);
+        assert_eq!(z.abbr_at(0), "JST");
+    }
+
+    #[test]
+    fn formats_local_after_transition() {
+        let z = find("Europe/Berlin").unwrap();
+        let instant = parse_instant("2024-03-31T01:30Z").unwrap();
+        assert_eq!(format_local(instant, z.offset_at(instant)), "2024-03-31T03:30:00+02:00");
+    }
+}
