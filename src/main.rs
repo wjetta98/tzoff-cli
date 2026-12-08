@@ -49,3 +49,27 @@ fn parse_at(args: &[String]) -> Result<i64, String> {
     }
     parse_instant(at.ok_or("--at is required")?)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn list_is_in_definition_order() {
+        let out = run(&["--list".to_string()]).unwrap();
+        assert!(out.starts_with("Europe/Berlin\n"));
+        assert!(out.contains("UTC"));
+    }
+
+    #[test]
+    fn missing_at_is_rejected() {
+        let args = vec!["Europe/Berlin".to_string()];
+        assert_eq!(run(&args), Err("--at is required".to_string()));
+    }
+
+    #[test]
+    fn unknown_zone_is_rejected() {
+        let args = vec!["Mars/Olympus".to_string(), "--at".to_string(), "2024-01-01T00:00Z".to_string()];
+        assert!(run(&args).is_err());
+    }
+}
